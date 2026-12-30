@@ -1,0 +1,113 @@
+GRAVITY 0.1.0    /    Julas Audio
+Bass enhancer • VST3 i Audio Unit • pierwsze wydanie do testów
+
+MAC  |  macOS 12 lub nowszy, Apple Silicon i Intel
+
+1. Rozpakuj całe archiwum. Zamknij Live po zapisaniu projektu.
+2. Jeśli używasz Abletona, wystarczy VST3. Z folderu Mac uruchom Install-VST3.command.
+   Skrypt kopiuje wtyczkę na konto użytkownika. Nie nadpisuje istniejącej wersji.
+   Możesz też zainstalować ją ręcznie. W Finderze wciśnij Cmd+Shift+G, wpisz
+   ~/Library/Audio/Plug-Ins/VST3/ i skopiuj tam cały pakiet Gravity.vst3.
+   Opcjonalna wersja AU to Gravity.component. Jej miejsce jest w
+   ~/Library/Audio/Plug-Ins/Components/
+3. Uruchom Live. W Preferences → Plug-Ins włącz Use VST3 Plug-In System Folders
+   i w razie potrzeby kliknij Rescan. W kategorii Plug-Ins wyszukaj Gravity.
+   Przeciągnij efekt na ścieżkę audio albo za instrument na ścieżce MIDI.
+4. Odinstalowanie polega na usunięciu skopiowanego pakietu po zamknięciu DAW.
+
+Wtyczki mają lokalne podpisy ad hoc, bez notaryzacji Apple. Jeśli system zablokuje
+pobrany skrypt, skopiuj pakiet ręcznie. Gdy system zablokuje samą wtyczkę, można
+skorzystać z lokalnej kompilacji opisanej poniżej. Nie wyłączaj zabezpieczeń macOS.
+
+PIERWSZY ODSŁUCH
+
+• Na pojedynczym basie zacznij od 03 Garage bite. Porównaj z wyłączonym efektem
+  przy podobnej głośności. Delta pozwala usłyszeć sam dodany sygnał po Mix i Output.
+• Na 808 sprawdź 02 Warm 808. Dla stopy wybierz 04 Kick focus. Na sumie zacznij
+  od 05 Mix bus, który używa tylko Body. Preset 06 Phone speaker wzmacnia
+  wyższe harmoniczne. 07 Folded fifth i 08 Deep octaves to ustawienia kreatywne.
+• Aby zbudować brzmienie od zera, wybierz 01 Clean lift, Colour → Custom,
+  potem Advanced → Zero. Podnieś H2, H3 i H5. Kliknięcie numeru włącza solo,
+  ponowne kliknięcie je wyłącza. Gdy suwak lub Harmonics jest na 0, solo milczy.
+  Reset przywraca domyślną krzywą. Zmiana widoku wyłącza solo.
+• Preset przywołuje całość ustawień. A i B przełączają dwie wersje, A > B lub
+  B > A kopiuje aktualną wersję. Drugi wariant istnieje tylko przy otwartym
+  edytorze. DAW zapisuje aktualne parametry, łącznie z przełącznikiem Delta.
+  Ustawienia użytkownika zachowasz także jako preset efektu w Live.
+
+CO ROBIĄ POKRĘTŁA
+
+Harmonics steruje bankiem 31 sinusoid. Even i Odd regulują parzyste i nieparzyste
+składowe banku oraz Body. Przy dużej sumie wag bank skaluje poziomy wspólnie.
+Colour zmienia profil amplitud i znaków składowych. Clean łagodzi górę, Valve
+wyróżnia parzyste, Tape i Bite wzmacniają nieparzyste, Fold i Edge zmieniają
+znaki wybranych składowych, Phone uwypukla środek, Custom daje płaskie wagi.
+Są to autorskie profile widma. Nie symulują konkretnych urządzeń.
+Body działa równolegle. Łączy asymetryczną i symetryczną saturację niskiego
+pasma. Reaguje natychmiast, również gdy wysokość dźwięku jest niepewna.
+
+Oct -1 i Oct -2 dostrajają dwa osobne głosy do połowy i ćwierci częstotliwości
+podstawowej. Flex to trzeci głos, przestrajany przez Interval od -36 do +24 st.
+Sub wave wybiera sinus lub przybliżenie trójkąta i prostokąta. Phase przesuwa
+fazę trzech głosów. Floor wycisza zbyt niskie głosy i filtruje tylko ten tor.
+Przykład dla 60 Hz przy Floor 20 Hz — Oct -1 daje 30 Hz, Oct -2 (15 Hz) milczy.
+Nie każda kombinacja parametru Interval z częstotliwością basu jest słyszalna.
+
+Low pass ogranicza pasmo detektora i Body. Gate jest progiem detektora,
+Release steruje opadaniem obwiedni. Bass śledzi dominującą nutę, Kick szybciej
+reaguje na zmianę wysokości, Bus wymaga stabilniejszych okresów sygnału.
+Sygnał dodawany jest monofonicznie do obu kanałów. Detektor analizuje ich średnią.
+Wtyczka nie rozdziela nut akordu. Przy wielogłosie, mocnym vibrato i bardzo
+krótkiej stopie może mylić oktawy lub chwilowo wyciszać głosy. Synteza potrzebuje
+co najmniej jednego pełnego okresu po wykryciu przejścia przez zero. Tor oryginalny
+nie jest opóźniany. W trudnych miksach pozostaw głosy syntezowane na 0 i użyj Body.
+
+Mix ustala poziom dodawanego sygnału. Przy 100% nadal słychać oryginał. Dla
+dokładnego porównania z wejściem ustaw Mix 0%, Output 0 dB, Delta i Guard wyłączone.
+Guard ogranicza wspólny szczyt próbek obu kanałów do ok. -1 dBFS, bez lookahead
+i pomiaru true peak. Zostaw zapas na wyjściu. Peak wskazuje poziom po obróbce.
+Basic pokazuje orientacyjne widmo Mid na wejściu i wyjściu od 15 Hz do 4 kHz.
+Podwójne kliknięcie przywraca wartość początkową. Shift ułatwia precyzyjne zmiany.
+
+WINDOWS x64  |  do kompilacji
+
+Archiwum zawiera kompletny projekt, bez gotowej binarki Windows. Rozpakuj do
+krótkiej ścieżki, np. C:\Gravity. Zainstaluj Visual Studio 2022 z pakietem
+Desktop development with C++, Windows SDK i CMake 3.22+ w PATH.
+Uruchom Project\Build-Windows.cmd. Skrypt buduje VST3 i uruchamia testy DSP.
+Po sukcesie skopiuj cały pakiet Gravity.vst3 do C:\Program Files\Common Files\VST3.
+Folder z wynikiem to Project\build-win\Gravity_artefacts\Release\VST3.
+
+KOMPILACJA I TESTY
+
+Mac wymaga narzędzi Xcode Command Line Tools oraz CMake 3.22+. W folderze
+Project uruchom Build-Mac.command. Źródła JUCE 9.0.7 znajdują się w paczce.
+Wynik znajdziesz w build-mac/Gravity_artefacts/Release/{VST3,AU}.
+Możesz też podać własny katalog źródłowy JUCE przez -DJUCE_DIR=/ścieżka.
+
+Test samego silnika z katalogu Project
+  cmake -S . -B engine -DDSP_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+  cmake --build engine --config Release
+  ctest --test-dir engine -C Release --output-on-failure
+
+Pełny zestaw, w tym host VST3, z katalogu Project
+  cmake -S . -B qa -DGRAVITY_QA=ON -DCMAKE_BUILD_TYPE=Release
+  cmake --build qa --config Release --parallel 4
+  ctest --test-dir qa -C Release --output-on-failure
+
+Sprawdzono na Macu Apple Silicon. Testy silnika obejmują 44,1 / 48 / 96 kHz,
+H2–H32, głosy sub, Floor, ciszę, Guard, Body i zgodność próbek przy Mix 0%.
+Edytor sprawdzono pod kątem zapisu i odtworzenia parametrów, A/B, solo i widoków.
+Testy gotowych wtyczek przy 48 kHz i blokach 128 próbek wykazały dla sinusoidy
+60 Hz o amplitudzie 0,25 składową 120 Hz o amplitudzie ok. 0,0324 w obu formatach.
+VST3 załadowano w hoście JUCE. AU przetestowano przez fabrykę komponentu, bez
+rejestracji systemowej i auval. Testy nie obejmowały Live, Intela ani Windows.
+
+LICENCJE I ŹRÓDŁA
+
+Kod Gravity w tym pakiecie udostępniono na GNU AGPL v3 (Project/COPYING.md).
+Źródła i testy są w Project/Source i Project/Tests. Informacje o JUCE i VST3
+zawierają JUCE-LICENSE.md i VST3-LICENSE.txt. Oryginalne źródła zależności,
+ich informacje licencyjne i JUCE.spdx.json znajdują się w JUCE-9.0.7.tar.gz.
+Projekt używa wariantu AGPLv3 JUCE. Przy zmianie sposobu dystrybucji na zamknięty
+może być potrzebna licencja komercyjna JUCE.
